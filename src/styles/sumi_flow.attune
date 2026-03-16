@@ -1,0 +1,40 @@
+style "sumi_flow" {
+  palette {
+    ink:   rgba(100, 200, 255, 220)
+    ember: rgba(255, 125, 40, 230)
+    mist:  rgba(210, 250, 215, 150)
+    burst: #ff2800
+  }
+
+  knobs {
+    density:    0.60 in [0, 1]
+    turbulence: 0.45 in [0, 1]
+    wander:     0.65 in [0, 1]
+  }
+
+  layer ink: normal {
+    fade 0.93
+    flow perlin scale=0.003+turbulence*0.004 strength=0.8+low*2.5
+    stroke width=lerp(1.5, 6.5, energy) color=palette.ink
+    emit ring r=lerp(0.18, 0.42, low) rate=30+100*density
+              cx=lerp(-0.55*wander, 0.55*wander, noise1(t*0.21))
+              cy=lerp(-0.42*wander, 0.42*wander, noise1(t*0.16+4.7))
+    emit ring r=lerp(0.10, 0.30, mid) rate=18+55*density
+              cx=lerp(-0.4*wander, 0.4*wander, noise1(t*0.18+9.2))
+              cy=lerp(-0.35*wander, 0.35*wander, noise1(t*0.23+1.8))
+    stroke width=lerp(0.6, 2.5, high) color=palette.ember
+    emit scatter rate=3+65*high
+  }
+
+  on beat {
+    splat size=25+100*mid color=palette.burst
+          cx=lerp(-0.5*wander, 0.5*wander, noise1(t*0.21))
+          cy=lerp(-0.4*wander, 0.4*wander, noise1(t*0.16+4.7))
+  }
+
+  on onset cooldown 0.15 {
+    splat size=15+40*high color=palette.mist
+          cx=lerp(-0.4*wander, 0.4*wander, noise1(t*0.18+9.2))
+          cy=lerp(-0.35*wander, 0.35*wander, noise1(t*0.23+1.8))
+  }
+}
